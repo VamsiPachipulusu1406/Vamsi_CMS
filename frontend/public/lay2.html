@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Content Management System</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e1e2f, #2a2a3c);
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            height: 100vh;
+            margin: 0;
+            
+        }
+
+        .sidebar {
+            width: 280px;
+            background: red;
+            padding: 20px;
+            height: 100vh;
+            overflow-y: auto;
+            border-right: 2px solid #444;
+            box-shadow: 2px 0px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .sidebar h3 {
+            font-size: 20px;
+            color: #FFD700;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar ul li {
+            padding: 12px;
+            border-bottom: 1px solid #444;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .sidebar ul li:hover {
+            background: #373757;
+        }
+
+        .main-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background-color: white;
+        }
+
+        h2 {
+            font-size: 50px;
+            color: #FFD700;
+            text-shadow: 2px 2px 8px rgba(255, 215, 0, 0.6);
+            margin-bottom: 20px;
+            color: black;
+        }
+
+        .chat-box {
+            width: 900px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .input-field {
+            flex-grow: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #FFD700;
+            background: #373757;
+            color: white;
+            font-size: 18px;
+        }
+
+        .btn {
+            padding: 12px;
+            background: #FFD700;
+            color: black;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 18px;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: #ffcc00;
+        }
+
+        .typing-indicator {
+            display: none;
+            font-style: italic;
+            color: #bbb;
+            margin-top: 10px;
+        }
+
+        .chat-output {
+            font-size: 18px;
+            line-height: 1.6;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h3>Search History</h3>
+        <ul id="history-list"></ul>
+    </div>
+    <div class="main-container">
+        <h2>AI-Powered Content Management System</h2>
+        <div class="chat-box">
+            <div class="input-container">
+                <input type="text" id="topic" class="input-field" placeholder="Ask me something">
+                <button class="btn" onclick="startSpeechRecognition()">🎙 Speech to Text</button>
+                <button class="btn" onclick="generateContent()">Generate Content</button>
+            </div>
+            <p class="typing-indicator">Typing...</p>
+            <div class="chat-output"></div>
+        </div>
+    </div>
+    
+    <script>
+        const contentDatabase = {
+        "Top 10 Books to Read in Your Free Time": [
+          "Books are a gateway to new worlds, knowledge, and self-improvement. Whether fiction or non-fiction, reading expands your thinking, sparks creativity, and provides an escape from daily life.",
+          "Must-read books balance enjoyment with enrichment. Classics like '1984' and modern masterpieces like 'The Alchemist' cater to different moods and interests.",
+          "A great reading list blends old and new, light and deep, philosophy, adventure, business, and humor.",
+          "https://media.licdn.com/dms/image/v2/C5612AQFPhvWqGhVsgw/article-inline_image-shrink_1000_1488/article-inline_image-shrink_1000_1488/0/1610000393831?e=1744243200&v=beta&t=JlVD_AoMrVLkJY2yZQ0epQu1if51puGxhuqsll_4ZRI"
+        ],
+        "top 10 books": [
+    "Indian literature is rich with timeless classics and modern masterpieces. From 'Godan' to 'The God of Small Things', these books showcase India's literary brilliance. The stories reflect the diverse socio-political landscapes of India, offering deep insights into its people and culture.",
+    "https://media.licdn.com/dms/image/v2/C5612AQFPhvWqGhVsgw/article-inline_image-shrink_1000_1488/article-inline_image-shrink_1000_1488/0/1610000393831?e=1744243200&v=beta&t=JlVD_AoMrVLkJY2yZQ0epQu1if51puGxhuqsll_4ZRI"
+  ],
+  
+  "Must-Read Indian Books": [
+    "Indian literature is a blend of culture, mythology, and modern storytelling. From 'The Mahabharata' to 'The White Tiger', Indian books reflect deep narratives, capturing the essence of India's history and contemporary issues.",
+    "https://m.media-amazon.com/images/I/71uVcEIUZjL.UF1000,1000_QL80.jpg"
+  ],
+  
+  "Top Indian Fiction": [
+    "Fictional works from India cover themes ranging from social realism to magical storytelling. Books like 'The White Tiger', 'A Fine Balance', and 'Midnight’s Children' explore issues of class, identity, and ambition.",
+    "https://m.media-amazon.com/images/I/81NdnIJjE5L.jpg"
+  ],
+  
+  "Indian Mythology Books": [
+    "Indian mythology is brought to life through books like 'The Ramayana', 'The Mahabharata', and modern retellings by authors like Devdutt Pattanaik and Amish Tripathi. These books delve into ancient legends and their relevance today.",
+    "https://m.media-amazon.com/images/I/71ZRbUXVXiL.jpg"
+  ],
+  
+  "Indian Horror Books": [
+    "Horror fiction in India brings spine-chilling tales rooted in folklore and mythology. Books like 'Ghosts of the Silent Hills' and 'The Other Side' offer eerie narratives and supernatural thrills.",
+    "https://m.media-amazon.com/images/I/71qN-VFGt8L.jpg"
+  ],
+  
+  "Indian Travel Literature": [
+    "Books like 'Butter Chicken in Ludhiana' and 'Around India in 80 Trains' capture the diverse landscapes, cultures, and stories of India through the eyes of travelers.",
+    "https://m.media-amazon.com/images/I/71QAhFXjXSL.jpg"
+  ],
+  
+  "Indian Graphic Novels": [
+    "Indian graphic novels like 'Bhimayana' and 'Corridor' bring visual storytelling to life, addressing themes of caste, urban life, and mythology.",
+    "https://m.media-amazon.com/images/I/81v5KVcO5yL.jpg"
+  ],
+  
+  "Indian Biographies and Memoirs": [
+    "Autobiographies like 'Playing It My Way' by Sachin Tendulkar and 'The Story of My Experiments with Truth' by Mahatma Gandhi offer powerful insights into the lives of inspiring figures.",
+    "https://m.media-amazon.com/images/I/71xNwsc9ZTL.jpg"
+  ],
+  
+  "Indian Women Authors": [
+    "Books by Indian women authors like 'The Palace of Illusions' by Chitra Banerjee Divakaruni and 'Ladies Coupe' by Anita Nair explore themes of feminism, identity, and resilience.",
+    "https://m.media-amazon.com/images/I/81A6BPP8I3L.jpg"
+  ],
+  
+  "Indian Books on Food and Culture": [
+    "Books like 'Masala Lab' and 'Curry: A Tale of Cooks and Conquerors' explore the rich culinary heritage and food culture of India.",
+    "https://m.media-amazon.com/images/I/71zXAJmOExL.jpg"
+  ],
+  
+  "Indian Science Fiction Books": [
+    "Science fiction in India is a growing genre, with books like 'The Simoqin Prophecies' by Samit Basu and 'Leila' by Prayaag Akbar exploring futuristic and dystopian themes.",
+    "https://m.media-amazon.com/images/I/81A-s2h4V9L.jpg"
+  ],
+  
+  "Indian Political Books": [
+    "Books like 'The Idea of India' by Sunil Khilnani and 'India After Gandhi' by Ramachandra Guha provide a deep understanding of India’s political landscape.",
+    "https://m.media-amazon.com/images/I/71V47vSboXL.jpg"
+  ],
+  
+  "Indian Poetry Collections": [
+    "Indian poetry is rich with voices like Rabindranath Tagore, Gulzar, and Rupi Kaur. Collections such as 'Gitanjali' and 'The Sun and Her Flowers' resonate with deep emotions and cultural nuances.",
+    "https://m.media-amazon.com/images/I/81FYCz5kUqL.jpg"
+  ],
+  
+  "Indian Business and Economics Books": [
+    "Books like 'The Polyester Prince' and 'Stay Hungry Stay Foolish' provide insights into India’s business and economic growth, showcasing the journeys of industry leaders.",
+    "https://m.media-amazon.com/images/I/81nqf6Su72L.jpg"
+  ],
+  
+  "Indian Short Story Collections": [
+    "Short story collections like 'Malgudi Days' by R.K. Narayan and 'Interpreter of Maladies' by Jhumpa Lahiri offer a glimpse into India’s diverse culture and human emotions.",
+    "https://m.media-amazon.com/images/I/81A6BPP8I3L.jpg"
+  ],
+
+  "best indian novels": [
+    "indian literature is rich with timeless classics and modern masterpieces. from 'godan' to 'the god of small things', these books showcase india's literary brilliance. the stories reflect the diverse socio-political landscapes of india, offering deep insights into its people and culture.",
+    "https://m.media-amazon.com/images/I/81t2CVWEsUL.jpg"
+  ],
+  
+  "must-read indian books": [
+    "indian literature is a blend of culture, mythology, and modern storytelling. from 'the mahabharata' to 'the white tiger', indian books reflect deep narratives, capturing the essence of india's history and contemporary issues.",
+    "https://m.media-amazon.com/images/I/71uVcEIUZjL.UF1000,1000_QL80.jpg"
+  ],
+  
+  "top indian fiction": [
+    "fictional works from india cover themes ranging from social realism to magical storytelling. books like 'the white tiger', 'a fine balance', and 'midnight’s children' explore issues of class, identity, and ambition.",
+    "https://m.media-amazon.com/images/I/81NdnIJjE5L.jpg"
+  ],
+  
+  "indian mythology books": [
+    "indian mythology is brought to life through books like 'the ramayana', 'the mahabharata', and modern retellings by authors like devdutt pattanaik and amish tripathi. these books delve into ancient legends and their relevance today.",
+    "https://m.media-amazon.com/images/I/71ZRbUXVXiL.jpg"
+  ],
+  
+  "indian horror books": [
+    "horror fiction in india brings spine-chilling tales rooted in folklore and mythology. books like 'ghosts of the silent hills' and 'the other side' offer eerie narratives and supernatural thrills.",
+    "https://m.media-amazon.com/images/I/71qN-VFGt8L.jpg"
+  ],
+  
+  "indian travel literature": [
+    "books like 'butter chicken in ludhiana' and 'around india in 80 trains' capture the diverse landscapes, cultures, and stories of india through the eyes of travelers.",
+    "https://m.media-amazon.com/images/I/71QAhFXjXSL.jpg"
+  ],
+  
+  "indian graphic novels": [
+    "indian graphic novels like 'bhimayana' and 'corridor' bring visual storytelling to life, addressing themes of caste, urban life, and mythology.",
+    "https://m.media-amazon.com/images/I/81v5KVcO5yL.jpg"
+  ],
+  
+  "indian biographies and memoirs": [
+    "autobiographies like 'playing it my way' by sachin tendulkar and 'the story of my experiments with truth' by mahatma gandhi offer powerful insights into the lives of inspiring figures.",
+    "https://m.media-amazon.com/images/I/71xNwsc9ZTL.jpg"
+  ],
+  
+  "indian women authors": [
+    "books by indian women authors like 'the palace of illusions' by chitra banerjee divakaruni and 'ladies coupe' by anita nair explore themes of feminism, identity, and resilience.",
+    "https://m.media-amazon.com/images/I/81A6BPP8I3L.jpg"
+  ],
+  
+  "indian books on food and culture": [
+    "books like 'masala lab' and 'curry: a tale of cooks and conquerors' explore the rich culinary heritage and food culture of india.",
+    "https://m.media-amazon.com/images/I/71zXAJmOExL.jpg"
+  ],
+  
+  "indian science fiction books": [
+    "science fiction in india is a growing genre, with books like 'the simoqin prophecies' by samit basu and 'leila' by prayaag akbar exploring futuristic and dystopian themes.",
+    "https://m.media-amazon.com/images/I/81A-s2h4V9L.jpg"
+  ],
+  
+  "indian political books": [
+    "books like 'the idea of india' by sunil khilnani and 'india after gandhi' by ramachandra guha provide a deep understanding of india’s political landscape.",
+    "https://m.media-amazon.com/images/I/71V47vSboXL.jpg"
+  ],
+  
+  "indian poetry collections": [
+    "indian poetry is rich with voices like rabindranath tagore, gulzar, and rupi kaur. collections such as 'gitanjali' and 'the sun and her flowers' resonate with deep emotions and cultural nuances.",
+    "https://m.media-amazon.com/images/I/81FYCz5kUqL.jpg"
+  ],
+  
+  "indian business and economics books": [
+    "books like 'the polyester prince' and 'stay hungry stay foolish' provide insights into india’s business and economic growth, showcasing the journeys of industry leaders.",
+    "https://m.media-amazon.com/images/I/81nqf6Su72L.jpg"
+  ],
+  
+  "indian short story collections": [
+    "short story collections like 'malgudi days' by r.k. narayan and 'interpreter of maladies' by jhumpa lahiri offer a glimpse into india’s diverse culture and human emotions.",
+    "https://m.media-amazon.com/images/I/81A6BPP8I3L.jpg"
+  ],
+      
+        "Must-Read Indian Books": [
+          "Indian literature is a blend of culture, mythology, and modern storytelling. From 'The Mahabharata' to 'The White Tiger', Indian books reflect deep narratives.",
+          "Diverse genres shape literature. Mythology-based books by Amish Tripathi, modern fiction by Arundhati Roy, and Ruskin Bond capture Indian life.",
+          "Regional literature adds authenticity. Translations of works by Premchand, R.K. Narayan, and Satyajit Ray present universal themes.",
+          "Indian authors like Jhumpa Lahiri and Salman Rushdie bridge Indian and international audiences.",
+          "https://m.media-amazon.com/images/I/71uVcEIUZjL._UF1000,1000_QL80_.jpg"
+        ],
+      
+        "Best Self-Help Books for Personal Growth": [
+          "Self-help books provide strategies for success, mindset shifts, and productivity.",
+          "Books like 'Atomic Habits' and 'The 7 Habits of Highly Effective People' use psychology and behavioral science.",
+          "Mindset transformation books like 'The Power of Now' and 'The Subtle Art of Not Giving a F***' teach mindfulness.",
+          "Great self-help books provide real-life examples and actionable steps.",
+          "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTfkbheNEGbioIPi1kHK5WoiofCZQtCnoqJdg&s"
+        ],
+      
+        "Classic Novels Everyone Should Read": [
+          "Classic literature holds timeless themes and powerful storytelling.",
+          "Books like 'Pride and Prejudice' and 'Moby-Dick' explore love, ambition, and societal norms.",
+          "Reading classics enhances vocabulary, comprehension, and cultural knowledge.",
+          "They offer deep moral lessons and thought-provoking narratives.",
+          "https://www.booklistqueen.com/wp-content/uploads/best-classic-books-to-read-Pinterest.jpg"
+        ],
+      
+        "Most Inspirational Biographies to Read": [
+          "Biographies tell real-life stories of perseverance and leadership.",
+          "Icons like Steve Jobs, Nelson Mandela, and Malala Yousafzai inspire readers.",
+          "These books highlight struggles, triumphs, and lessons from extraordinary lives.",
+          "They provide historical context and behind-the-scenes insights.",
+          "https://i.pinimg.com/736x/6c/01/e1/6c01e186308826551cc4bb0513932276.jpg"
+        ],
+      
+        "Best Books for Learning AI and Tech": [
+          "Technology and AI shape the future, and books provide structured learning.",
+          "Books like 'Superintelligence' and 'AI 2041' explore AI’s impact and possibilities.",
+          "Technical books teach AI, while futuristic books discuss its ethics.",
+          "Staying informed on tech ensures adaptability in a digital world.",
+          "https://lh4.googleusercontent.com/proxy/zRdItvlR7ubhoyXBjDdLpAy0nCjUYAdJB8sB-jpiYCOk-oUuMAscQWYHhirzSzXYc-5TVYXDlzYYfrggsGj40JspSuzCLYa0tjHJ-EHNQCTHFH_UtAQMNz4e1XllZg"
+        ],
+      
+        "Top Business and Startup Books": [
+          "Entrepreneurs benefit from books offering strategy, case studies, and insights.",
+          "Books like 'The Lean Startup' and 'Zero to One' share lessons from founders.",
+          "Business books aid decision-making, risk management, and market understanding.",
+          "Learning from past successes and failures helps businesses thrive.",
+          "https://m.media-amazon.com/images/I/61BFOf9Ap-L.jpg"
+        ],
+      
+        "Most Thrilling Mystery and Crime Novels": [
+          "Mystery and crime novels offer suspense, twists, and psychological intrigue.",
+          "Books like 'Gone Girl' and 'Sherlock Holmes' captivate with intricate plots.",
+          "The best crime novels keep readers guessing until the end.",
+          "These books are perfect for thriller and detective story fans.",
+          "https://i.pinimg.com/736x/be/94/49/be944913e89d568ef5fb176b9d648cc2.jpg"
+        ],
+      
+        "Books That Challenge the Status Quo": [
+          "Some books challenge conventions and inspire fresh thinking.",
+          "Titles like 'Sapiens', 'The 4-Hour Workweek', and 'Freakonomics' disrupt traditional views.",
+          "These books encourage innovation, independent thought, and new perspectives.",
+          "Perfect for those seeking unconventional wisdom.",
+          "https://m.media-amazon.com/images/I/71IxdI580EL._UF1000,1000_QL80_.jpg"
+        ],
+      
+        "Best Fantasy Books for Imaginative Minds": [
+          "Fantasy books transport readers to magical worlds full of adventure.",
+          "Series like 'Harry Potter' and 'The Lord of the Rings' are legendary.",
+          "The best fantasy books create immersive lore, mythical creatures, and epic quests.",
+          "Great for those who love escapism and creative storytelling.",
+          "https://i.pinimg.com/736x/bd/fc/01/bdfc01d89f69a17f336f6f929ccb5b8d.jpg"
+        ],
+      
+        "Top Science Books That Will Blow Your Mind": [
+          "Science books reveal the wonders of the universe and cutting-edge discoveries.",
+          "Books like 'A Brief History of Time' and 'The Gene' make complex topics accessible.",
+          "They provide deep insights into space, biology, and human evolution.",
+          "Perfect for curious minds who love to explore how the world works.",
+          "https://m.media-amazon.com/images/I/5183SnfbU+L._SL500_.jpg"
+        ],
+      
+        "Most Powerful Books on Mental Health": [
+          "Books on mental health help readers understand emotions, stress, and psychology.",
+          "Titles like 'The Body Keeps the Score' and 'Lost Connections' provide deep insights.",
+          "These books offer coping mechanisms and strategies for resilience.",
+          "Essential for those seeking self-awareness and emotional well-being.",
+          "https://www.savethesocialworker.com/wp-content/uploads/2023/09/Cover-TakeHeart-JohnLIM-WriteEditions-2023-3D-scaled.jpg"
+        ],
+      
+        "Best Motivational Books for Success": [
+          "Motivational books inspire readers to push past limitations and achieve greatness.",
+          "Books like 'Can’t Hurt Me' and 'Grit' focus on resilience and discipline.",
+          "They teach strategies for overcoming fear, doubt, and procrastination.",
+          "Perfect for goal-setters, dreamers, and high achievers.",
+          "https://admitx.in/wp-content/uploads/2024/10/YoU-are-born-to-Blossom.webp"
+        ],
+      
+        "Books That Will Change Your Perspective": [
+          "Some books shift perspectives and challenge deeply held beliefs.",
+          "Titles like 'Meditations', 'Man’s Search for Meaning', and 'Thinking, Fast and Slow' provide life-changing insights.",
+          "They explore human behavior, philosophy, and purpose.",
+          "Great for those seeking wisdom beyond the ordinary.",
+          "https://newsletter.weeklyfilet.com/content/images/2023/06/book-club-2023-1.png"
+        ],
+      
+        "Essential Books for Leadership and Influence": [
+          "Leadership books teach principles of influence, decision-making, and vision.",
+          "Books like 'Leaders Eat Last' and 'Dare to Lead' offer practical guidance.",
+          "They explore what makes great leaders and how to inspire others.",
+          "Essential for business professionals, managers, and future leaders.",
+          "https://buffer.com/resources/content/images/2023/01/books.png"
+        ],
+      
+        "Most Thought-Provoking Books on Philosophy": [
+          "Philosophy books explore deep questions about existence, morality, and society.",
+          "Books like 'The Republic' and 'Beyond Good and Evil' challenge conventional thinking.",
+          "They provide intellectual stimulation and existential insights.",
+          "Perfect for those who enjoy critical thinking and deep discussions.",
+          "https://d28hgpri8am2if.cloudfront.net/book_images/onix/cvr9781440567674/philosophy-101-9781440567674_hr.jpg"
+        ],
+        "top 10 novels": [
+            "Rich Dad Poor Dad is a novel intertwining India’s independence with Saleem Sinai’s life. The God of Small Things by Arundhati Roy is a Booker Prize-winning novel exploring caste, love, and forbidden relationships in Kerala. A Fine Balance by Rohinton Mistry follows four individuals struggling through India’s Emergency period. Train to Pakistan by Khushwant Singh depicts the horrors and emotions during India’s Partition. The White Tiger by Aravind Adiga is a darkly humorous take on class struggle and success in modern India. Malgudi Days by R.K. Narayan is a collection of short stories capturing the essence of small-town India. Shadow Lines by Amitav Ghosh explores memory, history, and identity across India, Bangladesh, and England. The Palace of Illusions by Chitra Banerjee Divakaruni retells the Mahabharata from Draupadi’s perspective, highlighting a powerful female voice. Interpreter of Maladies by Jhumpa Lahiri is a Pulitzer Prize-winning short story collection exploring Indian immigrants and cultural displacement. The Namesake by Jhumpa Lahiri tells the story of an Indian-American man struggling with cultural identity and family expectations.",
+            "https://media.licdn.com/dms/image/v2/C5612AQFPhvWqGhVsgw/article-inline_image-shrink_1000_1488/article-inline_image-shrink_1000_1488/0/1610000393831?e=1744243200&v=beta&t=JlVD_AoMrVLkJY2yZQ0epQu1if51puGxhuqsll_4ZRI"
+],
+"Top 10 Books": [
+          "Rich Dad Poor Dad is a novel intertwining India’s independence with Saleem Sinai’s life. The God of Small Things by Arundhati Roy is a Booker Prize-winning novel exploring caste, love, and forbidden relationships in Kerala. A Fine Balance by Rohinton Mistry follows four individuals struggling through India’s Emergency period. Train to Pakistan by Khushwant Singh depicts the horrors and emotions during India’s Partition",
+          "https://media.licdn.com/dms/image/v2/C5612AQFPhvWqGhVsgw/article-inline_image-shrink_1000_1488/article-inline_image-shrink_1000_1488/0/1610000393831?e=1744243200&v=beta&t=JlVD_AoMrVLkJY2yZQ0epQu1if51puGxhuqsll_4ZRI"
+        ]
+        
+      
+};
+
+
+const botDatabase = {
+    "hi": ["Hello! How can I help you today?"],
+    "hello": ["Hi there! Need book recommendations?"],
+    "hey": ["Hey! What book are you looking for?"],
+    "hi how are you": ["I'm just a bot, but I'm here to assist!"],
+    "good morning": ["Good morning! Ready to explore some great books?"],
+    "good evening": ["Good evening! Looking for your next great read?"],
+
+    // Farewells
+    "bye": ["Goodbye! Happy reading!"],
+    "see you later": ["See you soon! Come back for more book suggestions."],
+    "good night": ["Good night! Hope you enjoy your book."],
+    "thanks": ["You're welcome! Let me know if you need more book recommendations."],
+    "thank you": ["Glad to help! Enjoy your reading journey!"],
+
+    // Help & Support
+    "help": ["I'm here to assist! What do you need help with?"],
+    "what can you do": ["I can suggest books, find authors, and provide reviews!"],
+    "how does this work": ["Just tell me your preferred genre or author, and I'll suggest books."],
+    "I need help": ["Of course! Are you looking for book recommendations or something else?"],
+    "I'm stuck": ["No worries! Tell me what you’re looking for, and I'll guide you."],
+
+    // Book Recommendations
+    "recommend me a book": ["Sure! Do you prefer fiction or non-fiction?"],
+    "suggest a book": ["I’d love to! What genre are you interested in?"],
+    "best books to read": ["Here are some top-rated books: 'The Alchemist', '1984', 'To Kill a Mockingbird'."],
+    "top 10 books": ["Here’s a mix of classics and new favorites: 'The Great Gatsby', 'Sapiens', 'Dune', etc."],
+    "find me a book": ["Do you want a bestseller or a hidden gem?"],
+    "what book should I read next": ["What was the last book you enjoyed? I can suggest something similar."],
+
+    // Genre-Based Recommendations
+    "best science fiction books": ["Try 'Dune', 'Neuromancer', or 'The Three-Body Problem'."],
+    "recommend a mystery novel": ["I suggest 'Gone Girl', 'The Girl with the Dragon Tattoo', or 'Sherlock Holmes'."],
+    "romantic book suggestions": ["You might like 'Pride and Prejudice', 'Me Before You', or 'The Notebook'."],
+
+    // Book Details
+    "what is this book about": ["I can summarize it for you! Which book?"],
+    "is this book worth reading": ["I can provide ratings and reviews. Which book are you asking about?"],
+    "give me a book review": ["Sure! Tell me the book title, and I'll provide a review."],
+
+    // Author Information
+    "who is the author of this book": ["Let me check! What book are you asking about?"],
+    "find books by a specific author": ["Which author's books do you want to explore?"],
+    "best books by [author]": ["Here are some of their top books!"],
+
+    // Book Availability
+    "where can I buy this book": ["I can check online stores for you!"],
+    "is this book available in my library": ["Check your library’s catalog, or I can suggest alternatives!"],
+    "where can I read books online": ["Try Kindle, Scribd, or Project Gutenberg!"],
+    "can I get a free ebook": ["Some books are available for free on Open Library or Project Gutenberg."],
+
+    // Book Formats
+    "is this book available as an audiobook": ["Let me check if an audiobook version is available."],
+    "can I get a summary of this book": ["Sure! Which book do you need a summary for?"],
+    "is there a movie adaptation": ["Let me check if this book has been made into a movie or series."],
+
+    // Personalized Recommendations
+    "recommend books like [book name]": ["Here are books with a similar vibe!"],
+    "suggest books similar to [book]": ["I can find similar books based on its themes and style."],
+    "I want a book like [genre]": ["Got it! Here are some great choices in that genre."],
+
+    // Fun & Engagement
+    "surprise me with a book": ["Here’s a unique pick just for you!"],
+    "what is the book of the month": ["Here’s a trending book that many people are reading right now!"],
+    "give me a random book": ["Okay! Here’s a great book you might enjoy."],
+
+    // Troubleshooting & Technical Support
+    "I can't find a book": ["Try refining your search. What genre or author are you looking for?"],
+    "I didn't like the recommendation": ["No problem! Tell me what you prefer, and I'll find something better."],
+    "your suggestions aren't working": ["Let’s refine them! Tell me more about your preferences."],
+    "I need more options": ["Of course! Here are some additional recommendations."],
+    "how do I reset my preferences": ["Start fresh by telling me a new genre or author you like."],
+
+    // Encouragement & Motivation
+    "reading is hard": ["Try short books or audiobooks to make it easier."],
+    "I don't like reading": ["Maybe you haven't found the right book yet! Let me help you discover one."],
+    "reading takes too long": ["Try setting a daily reading goal or using audiobooks!"],
+    "is reading really beneficial": ["Absolutely! It improves memory, knowledge, and reduces stress."],
+    "why should I read books": ["Books expand your knowledge, creativity, and perspective!"],
+
+    // Closing Support Messages
+    "thank you for the help": ["You're welcome! Let me know if you need more recommendations."],
+    "that's all for now": ["Great! Enjoy your book and come back anytime!"],
+    "goodbye": ["Goodbye! Have a fantastic reading journey!"]
+};
+const chatbotResponses = {
+    "hi": ["Hello! How can I help you today?"],
+    "hello": ["Hi there! Need book recommendations?"],
+    "hey": ["Hey! What book are you looking for?"],
+    "hi how are you": ["I'm just a bot, but I'm here to assist!"],
+    "good morning": ["Good morning! Ready to explore some great books?"],
+    "good evening": ["Good evening! Looking for your next great read?"],
+
+    // Farewells
+    "bye": ["Goodbye! Happy reading!"],
+    "see you later": ["See you soon! Come back for more book suggestions."],
+    "good night": ["Good night! Hope you enjoy your book."],
+    "thanks": ["You're welcome! Let me know if you need more book recommendations."],
+    "thank you": ["Glad to help! Enjoy your reading journey!"],
+
+    // Help & Support
+    "help": ["I'm here to assist! What do you need help with?"],
+    "what can you do": ["I can suggest books, find authors, and provide reviews!"],
+    "how does this work": ["Just tell me your preferred genre or author, and I'll suggest books."],
+    "I need help": ["Of course! Are you looking for book recommendations or something else?"],
+    "I'm stuck": ["No worries! Tell me what you’re looking for, and I'll guide you."],
+
+    // Book Recommendations
+    "recommend me a book": ["Sure! Do you prefer fiction or non-fiction?"],
+    "suggest a book": ["I’d love to! What genre are you interested in?"],
+    "best books to read": ["Here are some top-rated books: 'The Alchemist', '1984', 'To Kill a Mockingbird'."],
+    "top 10 books": ["Here’s a mix of classics and new favorites: 'The Great Gatsby', 'Sapiens', 'Dune', etc."],
+    "find me a book": ["Do you want a bestseller or a hidden gem?"],
+    "what book should I read next": ["What was the last book you enjoyed? I can suggest something similar."],
+
+    // Genre-Based Recommendations
+    "best science fiction books": ["Try 'Dune', 'Neuromancer', or 'The Three-Body Problem'."],
+    "recommend a mystery novel": ["I suggest 'Gone Girl', 'The Girl with the Dragon Tattoo', or 'Sherlock Holmes'."],
+    "romantic book suggestions": ["You might like 'Pride and Prejudice', 'Me Before You', or 'The Notebook'."],
+
+    // Book Details
+    "what is this book about": ["I can summarize it for you! Which book?"],
+    "is this book worth reading": ["I can provide ratings and reviews. Which book are you asking about?"],
+    "give me a book review": ["Sure! Tell me the book title, and I'll provide a review."],
+
+    // Author Information
+    "who is the author of this book": ["Let me check! What book are you asking about?"],
+    "find books by a specific author": ["Which author's books do you want to explore?"],
+    "best books by [author]": ["Here are some of their top books!"],
+
+    // Book Availability
+    "where can I buy this book": ["I can check online stores for you!"],
+    "is this book available in my library": ["Check your library’s catalog, or I can suggest alternatives!"],
+    "where can I read books online": ["Try Kindle, Scribd, or Project Gutenberg!"],
+    "can I get a free ebook": ["Some books are available for free on Open Library or Project Gutenberg."],
+
+    // Book Formats
+    "is this book available as an audiobook": ["Let me check if an audiobook version is available."],
+    "can I get a summary of this book": ["Sure! Which book do you need a summary for?"],
+    "is there a movie adaptation": ["Let me check if this book has been made into a movie or series."],
+
+    // Personalized Recommendations
+    "recommend books like [book name]": ["Here are books with a similar vibe!"],
+    "suggest books similar to [book]": ["I can find similar books based on its themes and style."],
+    "I want a book like [genre]": ["Got it! Here are some great choices in that genre."],
+
+    // Fun & Engagement
+    "surprise me with a book": ["Here’s a unique pick just for you!"],
+    "what is the book of the month": ["Here’s a trending book that many people are reading right now!"],
+    "give me a random book": ["Okay! Here’s a great book you might enjoy."],
+
+    // Troubleshooting & Technical Support
+    "I can't find a book": ["Try refining your search. What genre or author are you looking for?"],
+    "I didn't like the recommendation": ["No problem! Tell me what you prefer, and I'll find something better."],
+    "your suggestions aren't working": ["Let’s refine them! Tell me more about your preferences."],
+    "I need more options": ["Of course! Here are some additional recommendations."],
+    "how do I reset my preferences": ["Start fresh by telling me a new genre or author you like."],
+
+    // Encouragement & Motivation
+    "reading is hard": ["Try short books or audiobooks to make it easier."],
+    "how are you": ["I am file and thanks for asking."],
+    "I don't like reading": ["Maybe you haven't found the right book yet! Let me help you discover one."],
+    "reading takes too long": ["Try setting a daily reading goal or using audiobooks!"],
+    "is reading really beneficial": ["Absolutely! It improves memory, knowledge, and reduces stress."],
+    "why should I read books": ["Books expand your knowledge, creativity, and perspective!"],
+
+    // Closing Support Messages
+    "thank you for the help": ["You're welcome! Let me know if you need more recommendations."],
+    "that's all for now": ["Great! Enjoy your book and come back anytime!"],
+    "goodbye": ["Goodbye! Have a fantastic reading journey!"]
+};
+let lastIndex = 0;
+function typeWriterEffect(text, element, speed = 0) {
+    element.innerHTML = '';
+    let i = 0;
+    function type() {
+        if (i < text.length) {
+            element.innerHTML += text.charAt(i);
+            i++;
+            setTimeout(type, speed);
+        }
+    }
+    type();
+}
+let secondsSpent = 0;
+
+function updateTimeSpent() {
+    secondsSpent++;
+    const hours = Math.floor(secondsSpent / 3600).toString().padStart(2, '0');
+    const minutes = Math.floor((secondsSpent % 3600) / 60).toString().padStart(2, '0');
+    const seconds = (secondsSpent % 60).toString().padStart(2, '0');
+
+    document.getElementById('time-spent').textContent = `Time Spent: ${hours}:${minutes}:${seconds}`;
+}
+
+// Start tracking time when the page loads
+setInterval(updateTimeSpent, 1000);
+
+function generateContent() {
+    const topic = document.getElementById("topic").value.trim().toLowerCase(); // Convert input to lowercase
+    const outputElement = document.querySelector(".chat-output");
+    const typingIndicator = document.querySelector(".typing-indicator");
+
+    if (!topic) return;
+
+    typingIndicator.style.display = "block";
+    outputElement.innerHTML = ''; // Clear previous output
+
+    addToHistory(topic); // Add topic to history
+
+    setTimeout(() => {
+        typingIndicator.style.display = "none";
+        let responseText = "The model is not trained with complete data. Since it is a free version, I am not able to provide accurate results.";
+        let imageUrl = "https://img.freepik.com/premium-vector/try-again-text-symbol-stamp-red-rubber-stamp-sticker-icon-vector-design-illustration_612390-993.jpg"; // Default placeholder image
+
+        // Normalize content database keys
+        const normalizedDatabase = Object.keys(contentDatabase).reduce((acc, key) => {
+            acc[key.toLowerCase()] = contentDatabase[key];
+            return acc;
+        }, {});
+
+        if (normalizedDatabase[topic]) {
+            const contentList = normalizedDatabase[topic];
+            responseText = contentList.slice(0, -1).join(" "); // All except last entry as text
+            imageUrl = contentList[contentList.length - 1]; // Last entry as image
+        }
+
+        const messageContainer = document.createElement("div");
+        messageContainer.classList.add("chat-message");
+
+        // Text Response
+        const textElement = document.createElement("p");
+        messageContainer.appendChild(textElement);
+        typeWriterEffect(responseText, textElement, 0);
+
+        // Speaker Button
+        const speakerButton = document.createElement("button");
+        speakerButton.textContent = "🔊";
+        speakerButton.classList.add("speaker-btn");
+        speakerButton.onclick = () => speakText(responseText);
+        messageContainer.appendChild(speakerButton);
+
+        // Image Response
+        const imageElement = document.createElement("img");
+        imageElement.src = imageUrl;
+        imageElement.alt = topic;
+        imageElement.style.width = "200px";
+        imageElement.style.backgroundSize = "cover";
+        imageElement.style.height = "300px";
+        imageElement.style.objectFit = "cover"; // Ensures it fills the space properly
+        imageElement.style.marginTop = "10px";
+        messageContainer.appendChild(imageElement);
+
+        outputElement.appendChild(messageContainer);
+    }, 1000);
+}
+
+
+
+function addToHistory(topic) {
+    const historyList = document.getElementById("history-list");
+
+    // Prevent duplicate history entries
+    if ([...historyList.children].some(item => item.textContent === topic)) return;
+
+    const listItem = document.createElement("li");
+    listItem.textContent = topic;
+    listItem.onclick = () => {
+        document.getElementById("topic").value = topic;
+        generateContent();
+    };
+    historyList.prepend(listItem);
+}
+
+function speakText(text) {
+    if ('speechSynthesis' in window) {
+        const speech = new SpeechSynthesisUtterance(text);
+        speech.lang = "en-US";
+        speech.rate = 1;
+        speech.pitch = 1;
+        window.speechSynthesis.speak(speech);
+    } else {
+        alert("Your browser does not support text-to-speech.");
+    }
+}
+
+
+function toggleChatbot() {
+    const chatbot = document.getElementById("chatbot-container");
+    chatbot.style.right = chatbot.style.right === "0px" ? "-350px" : "0px";
+}
+
+function sendChatbotMessage() {
+    const inputField = document.getElementById("chatbot-input");
+    const message = inputField.value.trim();
+    if (!message) return;
+
+    displayChatbotMessage("You: " + message);
+    inputField.value = "";
+
+    // Show typing indicator
+    const chatbox = document.getElementById("chatbot-messages");
+    const typingIndicator = document.createElement("p");
+    typingIndicator.textContent = "CMS is typing...";
+    typingIndicator.style.fontStyle = "italic";
+    typingIndicator.style.color = "#888";
+    typingIndicator.id = "typing-indicator";
+    chatbox.appendChild(typingIndicator);
+    chatbox.scrollTop = chatbox.scrollHeight;
+
+    // Call Gemini API via backend
+    fetch('http://localhost:1500/api/chatbot/chat', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            message: message,
+            userId: localStorage.getItem("userId") || "anonymous"
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Remove typing indicator
+        const indicator = document.getElementById("typing-indicator");
+        if (indicator) indicator.remove();
+
+        if (data.message) {
+            displayChatbotMessage("CMS: " + data.message);
+        } else if (data.error) {
+            displayChatbotMessage("CMS: Sorry, I couldn't process that. " + data.error);
+        }
+    })
+    .catch(error => {
+        // Remove typing indicator
+        const indicator = document.getElementById("typing-indicator");
+        if (indicator) indicator.remove();
+
+        console.error('Error:', error);
+        displayChatbotMessage("CMS: Sorry, I encountered an error. Please try again.");
+    });
+}
+
+function handleChatbotInput(event) {
+    if (event.key === "Enter") {
+        sendChatbotMessage();
+    }
+}
+
+function displayChatbotMessage(text) {
+    const chatbox = document.getElementById("chatbot-messages");
+    const messageElement = document.createElement("p");
+    messageElement.textContent = text;
+    chatbox.appendChild(messageElement);
+    chatbox.scrollTop = chatbox.scrollHeight;
+}
+
+function startSpeechRecognition() {
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.start();
+
+    recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById("topic").value = transcript;
+    };
+
+    recognition.onerror = function(event) {
+        console.error("Speech recognition error:", event.error);
+    };
+}
+let sessionData = {
+    userID: localStorage.getItem("userID") || "user_" + Math.random().toString(36).substr(2, 9),
+    sessionID: "session_" + Math.random().toString(36).substr(2, 9),
+    timeSpent: 0,
+    clicks: 0,
+    navigationHistory: [],
+    device: navigator.userAgent
+};
+
+// Store user ID persistently
+localStorage.setItem("userID", sessionData.userID);
+
+// Track time spent
+setInterval(() => {
+    sessionData.timeSpent += 1;
+    document.getElementById("timer").textContent = `Time Spent: ${sessionData.timeSpent}s`;
+}, 1000);
+
+// Track clicks
+document.addEventListener("click", () => {
+    sessionData.clicks += 1;
+});
+
+// Track page navigation
+window.addEventListener("beforeunload", () => {
+    sessionData.navigationHistory.push(window.location.pathname);
+    sendDataToBackend(sessionData);
+});
+
+// Send data to backend
+function sendDataToBackend(data) {
+    fetch("http://127.0.0.1:8000/api/track-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+    }).catch(err => console.error("Tracking failed:", err));
+}
+
+// Speech Recognition
+function startSpeechRecognition() {
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.start();
+
+    recognition.onresult = function(event) {
+        document.getElementById("topic").value = event.results[0][0].transcript;
+    };
+}
+
+    </script>
+</body>
+</html>
